@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- ESSENCIAL PARA RESPONSIVIDADE -->
+  <title th:text="${titulo}">Lista de Alimentos</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 to-orange-50 min-h-screen flex flex-col items-center font-sans transition-colors duration-300 dark:from-gray-900 dark:to-gray-800 dark:text-gray-100">
+
+  <!-- 🌿 Cabeçalho fixo com navbar -->
+  <header class="w-full bg-white/70 dark:bg-gray-900/70 backdrop-blur-md shadow-md sticky top-0 z-20 border-b border-green-200 dark:border-green-700">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center py-3 px-6 gap-4">
+
+      <!-- Logo / Nome -->
+      <a href="/" class="flex items-center gap-2 text-2xl font-extrabold text-green-600 dark:text-green-400">
+        🍏 BonApptit
+      </a>
+
+      <!-- Navegação -->
+      <nav class="flex flex-wrap gap-3 text-sm font-medium text-green-700 dark:text-green-300 justify-center w-full md:w-auto">
+        <a href="/produtos" class="hover:text-orange-500 transition">📦 Todos</a>
+        <a href="/produtos/disponiveis" class="hover:text-orange-500 transition">✅ Disponíveis</a>
+        <a href="/produtos/falta" class="hover:text-orange-500 transition">❌ Em Falta</a>
+        <a href="/produtos/vencendo" class="hover:text-orange-500 transition">⚠️ Vencendo</a>
+        <a href="/produtos/novo" class="hover:text-orange-500 transition">➕ Novo</a>
+        <a href="/listas" class="hover:text-orange-500 transition">📝 Lista de Compras</a>
+      </nav>
+
+      <!-- Botão modo escuro -->
+      <button id="toggleDarkMode"
+        class="bg-gradient-to-r from-green-500 to-orange-400 dark:from-green-600 dark:to-orange-500 text-white font-bold rounded-full px-3 py-2 shadow hover:scale-110 transition-transform duration-300"
+        aria-label="Alternar modo escuro">
+        🌙
+      </button>
+
+    </div>
+  </header>
+
+  <!-- 🥕 Conteúdo principal -->
+  <main class="flex-1 w-full max-w-6xl px-6 mt-12 mb-16">
+    <div class="text-center mb-10">
+      <h1 class="text-3xl md:text-4xl font-extrabold text-green-700 dark:text-green-400 drop-shadow-lg" th:text="${titulo}">
+        Lista de Alimentos
+      </h1>
+      <p class="text-gray-600 dark:text-gray-300 mt-2">
+        Confira todos os alimentos cadastrados abaixo.
+      </p>
+    </div>
+
+    <!-- Lista de produtos -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+      <div th:each="produto : ${produtos}"
+        class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl p-6 border border-green-200 dark:border-gray-700 hover:shadow-2xl hover:scale-105 transition duration-200 ease-out">
+
+        <h2 class="text-xl md:text-2xl font-semibold text-green-700 dark:text-green-400 mb-3"
+            th:text="${produto.nome}"></h2>
+
+        <p class="text-gray-600 dark:text-gray-300 mb-3 line-clamp-2"
+           th:text="${produto.descricao}"></p>
+
+        <ul class="text-gray-800 dark:text-gray-200 space-y-1 mb-4 text-sm md:text-base">
+          <li><strong>Quantidade:</strong> <span th:text="${produto.quantidade}">0</span></li>
+          <li><strong>Validade:</strong> <span th:text="${produto.validade}">00/00/0000</span></li>
+          <li><strong>Categoria:</strong> <span th:text="${produto.categoria}">Categoria</span></li>
+        </ul>
+
+        <p class="text-lg font-bold text-orange-500 dark:text-orange-300 mb-4"
+           th:text="'R$ ' + ${produto.preco}"></p>
+
+        <div class="flex justify-between items-center mt-4">
+          <a th:href="@{/produtos/editar/{id}(id=${produto.id})}"
+             class="text-sm font-medium text-green-600 dark:text-green-400 hover:text-orange-500 transition">
+            ✏️ Editar
+          </a>
+
+          <a th:href="@{/produtos/deletar/{id}(id=${produto.id})}"
+             class="text-sm font-medium text-red-600 dark:text-red-400 hover:text-orange-500 transition"
+             onclick="return confirm('Tem certeza que deseja excluir este produto?')">
+            🗑 Excluir
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="mt-16 flex flex-wrap justify-center gap-6">
+      <a href="/produtos/novo"
+        class="bg-gradient-to-r from-green-500 to-orange-400 dark:from-green-600 dark:to-orange-500 text-white font-bold py-3 px-6 rounded-xl hover:scale-105 transition transform shadow-lg">
+        ➕ Cadastrar Alimento
+      </a>
+
+      <a href="/" class="text-green-700 dark:text-green-300 hover:text-orange-500 font-medium transition">
+        ← Voltar à página inicial
+      </a>
+    </footer>
+  </main>
+
+  <!-- 🔄 Script do modo escuro -->
+  <script>
+    const toggle = document.getElementById('toggleDarkMode');
+    const html = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'dark') {
+      html.classList.add('dark');
+    }
+
+    toggle.addEventListener('click', () => {
+      html.classList.toggle('dark');
+      if (html.classList.contains('dark')) {
+        localStorage.setItem('theme', 'dark');
+      } else {
+        localStorage.setItem('theme', 'light');
+      }
+    });
+  </script>
+</body>
+</html>

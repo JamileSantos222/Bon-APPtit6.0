@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" data-theme="cupcake">
+<head>
+  <meta charset="UTF-8" />
+  <title th:text="${titulo}">Receitas - Bon'Apptit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.0.0/dist/full.css" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-orange-50 text-gray-800 font-sans">
+
+<!-- HEADER -->
+<header class="w-full bg-white/80 dark:bg-gray-900/80 p-6 shadow-md sticky top-0 z-10">
+  <div class="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-4">
+    <h1 class="text-3xl font-bold text-green-600">🥗 Bon'Apptit - Receitas</h1>
+    
+    <!-- Botões de navegação -->
+    <div class="flex gap-3">
+      <a href="/receitas" 
+         class="btn btn-outline btn-success"
+         th:classappend="${titulo} == 'Receitas Disponíveis' ? 'btn-active' : ''">
+         Todas as Receitas
+      </a>
+      <a href="/receitas/sugeridas" 
+         class="btn btn-outline btn-primary"
+         th:classappend="${titulo} == 'Receitas Sugeridas' ? 'btn-active' : ''">
+         Sugeridas com base no Estoque
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- CONTEÚDO -->
+<main class="max-w-6xl mx-auto p-6">
+  <h2 class="text-4xl font-extrabold text-green-700 mb-6" th:text="${titulo}">Explore nossas receitas deliciosas</h2>
+<!-- CAMPO DE BUSCA -->
+<form th:action="@{/receitas}" method="get" class="flex items-center gap-3 mb-8">
+  <input type="text" name="filtro"
+         th:value="${filtro}"
+         placeholder="Buscar receita..."
+         class="input input-bordered w-full max-w-md" />
+  <button class="btn btn-success" type="submit">🔍 Buscar</button>
+</form>
+
+  <!-- Mensagem caso não haja receitas -->
+  <div th:if="${#lists.isEmpty(receitas)}" class="alert alert-warning shadow-lg mb-8">
+    <span>⚠️ Nenhuma receita encontrada com os ingredientes disponíveis no estoque.</span>
+  </div>
+
+  <!-- GRID DE RECEITAS -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-10" th:if="${!#lists.isEmpty(receitas)}">
+    <article th:each="receita : ${receitas}" 
+             class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition flex flex-col">
+
+      <!-- Exibe imagem se existir -->
+      <img th:if="${receita['imagemUrl']}" 
+           th:src="${receita['imagemUrl']}" 
+           alt="Imagem da receita" 
+           class="rounded-lg mb-4 object-cover h-48 w-full" />
+
+      <h3 class="text-2xl font-semibold text-green-600 mb-2" th:text="${receita['nome']}">Nome da Receita</h3>
+      
+      <h4 class="font-semibold text-green-700 mb-1">Ingredientes:</h4>
+      <ul class="list-disc list-inside mb-4 text-gray-700">
+        <li th:each="ingrediente : ${receita['ingredientes']}" th:text="${ingrediente}">Ingrediente</li>
+      </ul>
+
+      <h4 class="font-semibold text-green-700 mb-1">Modo de Preparo:</h4>
+      <p class="text-gray-700" th:text="${receita['modoPreparo']}">Descrição do preparo...</p>
+    </article>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-green-600 text-white text-center py-4 mt-12">
+  <p>© 2025 Bon'Apptit — Feito com 🧡 e ingredientes frescos para o seu dia a dia.</p>
+</footer>
+
+</body>
+</html>
